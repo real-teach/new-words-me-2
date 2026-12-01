@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinese Vocabulary Trainer</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --purple:#8065b5;--dark:#624991;--lav:#eee8fa;
+ --pink:#f8eaf1;--bg:#f8f6fc;--text:#393044;
+ --muted:#898195;--green:#68a886;--red:#cf7e91;
+}
+body{
+ margin:0;background:linear-gradient(135deg,#f8f5ff,#fff6f8);
+ color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif;
+ min-height:100vh;
+}
+header{text-align:center;padding:30px 15px 15px}
+header h1{color:var(--dark);font-size:clamp(25px,5vw,37px);margin:0}
+header p{color:var(--muted);font-size:14px}
+.container{max-width:900px;margin:auto;padding:15px}
+.tabs{
+ display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+ margin:15px auto 22px;
+}
+.tab{
+ background:white;color:var(--dark);border:1px solid #e8e0f1;
+ padding:12px 16px;border-radius:13px;
+}
+.tab.active{background:var(--purple);color:white}
+.panel{
+ background:white;border-radius:23px;padding:24px;
+ box-shadow:0 10px 35px #8065b51a;margin-bottom:20px;
+}
+h2{color:var(--dark);margin-top:0;font-size:22px}
+h3{color:var(--dark)}
+.small{color:var(--muted);font-size:13px;line-height:1.6}
+.hidden{display:none!important}
+select,input{
+ width:100%;padding:13px;border:1px solid #e5deed;
+ border-radius:12px;font-size:15px;background:#fff;color:var(--text);
+}
+button{cursor:pointer;font-family:inherit;font-weight:bold}
+.btn{
+ border:0;border-radius:12px;padding:12px 17px;
+ background:var(--purple);color:white;font-size:14px;
+}
+.btn:hover{filter:brightness(.95)}
+.btn.light{background:#f0ebf8;color:var(--dark)}
+.btn.green{background:#e8f5ed;color:#43845f}
+.btn.red{background:#faedf0;color:#b7657d}
+.btnrow{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:18px}
+.progress{height:9px;background:#eee8f3;border-radius:20px;overflow:hidden}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#9b83ca,#d69db9);transition:.3s}
+.progressline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:8px 0}
+.flashcard{
+ min-height:290px;border-radius:22px;background:linear-gradient(140deg,#f1ebfc,#fff0f5);
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ text-align:center;padding:25px;margin:15px 0;
+}
+.flash-cn{font-size:clamp(32px,8vw,48px);font-weight:bold;color:var(--dark);line-height:1.5}
+.flash-pinyin{font-size:19px;color:#a06f94;margin:10px 0}
+.flash-ru{font-size:20px;color:var(--text);font-weight:bold}
+.flash-example{font-size:17px;margin-top:20px;line-height:1.8}
+.flash-example small{display:block;color:var(--muted);font-size:13px}
+.tag{
+ display:inline-block;padding:6px 11px;background:white;
+ border-radius:20px;color:var(--muted);font-size:12px;margin:3px;
+}
+.counter{text-align:center;color:var(--muted);font-size:13px}
+.question{
+ background:#f7f4fb;border-radius:17px;padding:20px;
+ text-align:center;margin:15px 0;
+}
+.question-cn{font-size:clamp(28px,7vw,40px);color:var(--dark);font-weight:bold}
+.question-ru{font-size:20px;font-weight:bold;color:var(--dark);margin:12px 0}
+.answer{
+ font-size:17px;line-height:1.7;padding:15px;border-radius:13px;
+ margin-top:12px;background:#edf7f0;color:#477a5a;
+}
+.feedback{text-align:center;font-weight:bold;margin-top:13px;min-height:22px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.option{
+ padding:15px;border:1px solid #e8e0ef;border-radius:13px;
+ background:#fff;color:var(--text);font-size:15px;
+}
+.option.correct{background:#e8f5ed;border-color:#68a886}
+.option.wrong{background:#faedf0;border-color:#cf7e91}
+.match-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match-col{display:flex;flex-direction:column;gap:9px}
+.match-item{
+ border:1px solid #e8e0ef;background:#fff;border-radius:12px;
+ padding:13px;text-align:center;min-height:55px;
+}
+.match-item.selected{background:var(--lav);border-color:var(--purple)}
+.match-item.done{background:#e8f5ed;border-color:var(--green)}
+.wordlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.worditem{padding:14px;background:#faf8fd;border-radius:13px;border:1px solid #eee8f3}
+.worditem strong{font-size:21px;color:var(--dark)}
+.worditem .pinyin{color:#a16f95;font-size:13px;margin:5px 0}
+.worditem .meaning{font-size:14px}
+.worditem .example{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+textarea{width:100%;min-height:95px;border:1px solid #e5deed;border-radius:12px;padding:12px;font-size:16px}
+.note{background:#fff7e9;padding:14px;border-radius:13px;color:#8b6a36;font-size:13px;line-height:1.6}
+footer{text-align:center;color:#a49bad;padding:25px;font-size:12px}
+@media(max-width:550px){
+ .panel{padding:17px}
+ .options{grid-template-columns:1fr}
+ .match-list{gap:7px}
+ .match-item{padding:10px 5px;font-size:13px}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <h1>中文词汇训练室 ✦</h1>
+ <p>Изучаем лексику, выражения и предложения со всех 6 фотографий</p>
+ <div class="tag">Карточки</div>
+ <div class="tag">Тесты</div>
+ <div class="tag">Письменная практика</div>
+ <div class="tag">Предложения</div>
+</header>
+
+<div class="container">
+
+<div class="panel">
+ <div class="progressline">
+  <span>Общий прогресс изучения</span>
+  <span id="totalProgressText">0 изучено</span>
+ </div>
+ <div class="progress"><div id="totalProgress"></div></div>
+ <p class="small">Отмечай слова, которые уже хорошо знаешь. Сложные слова можно добавлять в отдельный список повторения.</p>
+</div>
+
+<div class="tabs">
+ <button class="tab active" onclick="showMode('cards',this)">① Карточки</button>
+ <button class="tab" onclick="showMode('quiz',this)">② Тест</button>
+ <button class="tab" onclick="showMode('write',this)">③ Напиши слово</button>
+ <button class="tab" onclick="showMode('match',this)">④ Соедини пары</button>
+ <button class="tab" onclick="showMode('sentences',this)">⑤ Предложения</button>
+ <button class="tab" onclick="showMode('allwords',this)">⑥ Весь список</button>
+</div>
+
+<!-- КАРТОЧКИ -->
+<section id="cards" class="mode panel">
+ <h2>① Карточки для запоминания</h2>
+ <p class="small">Сначала попробуй вспомнить значение самостоятельно. Затем нажми «Показать ответ».</p>
+
+ <select id="cardCategory" onchange="resetCardDeck()">
+  <option value="all">Все материалы</option>
+  <option value="1">Фото 1</option>
+  <option value="2">Фото 2</option>
+  <option value="3">Фото 3</option>
+  <option value="4">Фото 4</option>
+  <option value="5">Фото 5</option>
+  <option value="6">Фото 6</option>
+  <option value="phrases">Только выражения</option>
+  <option value="sentences">Только предложения</option>
+  <option value="difficult">Только сложные слова</option>
+ </select>
+
+ <div class="counter" id="cardCounter"></div>
+ <div class="flashcard" id="flashcard">
+  <div class="tag" id="cardTag"></div>
+  <div class="flash-cn" id="cardCn"></div>
+  <div id="cardBack" class="hidden">
+   <div class="flash-pinyin" id="cardPinyin"></div>
+   <div class="flash-ru" id="cardRu"></div>
+   <div class="flash-example" id="cardExample"></div>
+  </div>
+ </div>
+
+ <div class="btnrow">
+  <button class="btn light" onclick="previousCard()">← Назад</button>
+  <button class="btn" onclick="flipCard()">Показать ответ</button>
+  <button class="btn light" onclick="nextCard()">Далее →</button>
+ </div>
+ <div class="btnrow">
+  <button class="btn green" onclick="markLearned()">✓ Знаю</button>
+  <button class="btn red" onclick="markDifficult()">↻ Повторить</button>
+  <button class="btn light" onclick="shuffleDeck()">🔀 Перемешать</button>
+ </div>
+ <div class="feedback" id="cardFeedback"></div>
+</section>
+
+<!-- ТЕСТ -->
+<section id="quiz" class="mode panel hidden">
+ <h2>② Проверка памяти</h2>
+ <p class="small">Посмотри на китайское слово и выбери правильный перевод.</p>
+ <select id="quizCategory" onchange="newQuiz()">
+  <option value="all">Все слова и выражения</option>
+  <option value="1">Фото 1</option><option value="2">Фото 2</option>
+  <option value="3">Фото 3</option><option value="4">Фото 4</option>
+  <option value="5">Фото 5</option><option value="6">Фото 6</option>
+ </select>
+ <div class="question">
+  <div class="question-cn" id="quizCn"></div>
+  <div class="small" id="quizPinyin"></div>
+ </div>
+ <div class="options" id="quizOptions"></div>
+ <div class="feedback" id="quizFeedback"></div>
+ <div class="btnrow">
+  <button class="btn" onclick="newQuiz()">Следующий вопрос →</button>
+ </div>
+ <div class="counter" id="quizScore"></div>
+</section>
+
+<!-- ПИСЬМЕННАЯ ПРАКТИКА -->
+<section id="write" class="mode panel hidden">
+ <h2>③ Активное воспроизведение</h2>
+ <p class="small">Вспомни китайское слово по русскому переводу и напиши его иероглифами.</p>
+ <select id="writeCategory" onchange="newWrite()">
+  <option value="all">Все материалы</option>
+  <option value="1">Фото 1</option><option value="2">Фото 2</option>
+  <option value="3">Фото 3</option><option value="4">Фото 4</option>
+  <option value="5">Фото 5</option><option value="6">Фото 6</option>
+ </select>
+ <div class="question">
+  <div class="question-ru" id="writeRu"></div>
+  <div class="small">Напиши китайский вариант:</div>
+ </div>
+ <input id="writeInput" placeholder="Введи иероглифы..." autocomplete="off">
+ <div class="btnrow">
+  <button class="btn" onclick="checkWrite()">Проверить</button>
+  <button class="btn light" onclick="showWriteAnswer()">Показать ответ</button>
+  <button class="btn light" onclick="newWrite()">Следующее →</button>
+ </div>
+ <div id="writeFeedback" class="feedback"></div>
+ <div id="writeAnswer" class="answer hidden"></div>
+ <p class="small">Совет: старайся не копировать ответ сразу. Сначала произнеси слово вслух и попробуй написать его по памяти.</p>
+</section>
+
+<!-- СОЕДИНИ ПАРЫ -->
+<section id="match" class="mode panel hidden">
+ <h2>④ Соедини китайские слова с переводом</h2>
+ <p class="small">Нажми на китайское слово, затем на соответствующий русский перевод.</p>
+ <button class="btn light" onclick="newMatch()">Новая подборка</button>
+ <div class="match-list" style="margin-top:17px">
+  <div class="match-col" id="matchChinese"></div>
+  <div class="match-col" id="matchRussian"></div>
+ </div>
+ <div class="feedback" id="matchFeedback"></div>
+</section>
+
+<!-- ПРЕДЛОЖЕНИЯ -->
+<section id="sentences" class="mode panel hidden">
+ <h2>⑤ Изучение предложений</h2>
+ <p class="small">Здесь собраны примеры и длинные фразы. Сначала прочитай китайский вариант, затем изучи пиньинь и перевод.</p>
+ <div class="counter" id="sentenceCounter"></div>
+ <div class="question">
+  <div class="question-cn" id="sentenceCn" style="font-size:25px"></div>
+  <div id="sentenceBack" class="hidden">
+   <div class="flash-pinyin" id="sentencePinyin"></div>
+   <div class="question-ru" id="sentenceRu"></div>
+  </div>
+ </div>
+ <div class="btnrow">
+  <button class="btn" onclick="toggleSentence()">Показать перевод</button>
+  <button class="btn light" onclick="previousSentence()">← Назад</button>
+  <button class="btn light" onclick="nextSentence()">Далее →</button>
+ </div>
+ <div class="note" style="margin-top:20px">
+  <strong>Практика:</strong> после изучения закрой перевод и попробуй самостоятельно воспроизвести всё предложение по-русски или по-китайски.
+ </div>
+</section>
+
+<!-- ВЕСЬ СПИСОК -->
+<section id="allwords" class="mode panel hidden">
+ <h2>⑥ Полный словарь</h2>
+ <p class="small">Все слова и выражения с переводом. Можно отфильтровать материал по фотографиям.</p>
+ <select id="listCategory" onchange="renderAllWords()">
+  <option value="all">Все фотографии</option>
+  <option value="1">Фото 1</option><option value="2">Фото 2</option>
+  <option value="3">Фото 3</option><option value="4">Фото 4</option>
+  <option value="5">Фото 5</option><option value="6">Фото 6</option>
+ </select>
+ <input id="searchWord" placeholder="Поиск по китайскому или русскому слову..." oninput="renderAllWords()" style="margin:12px 0">
+ <div class="wordlist" id="allWordList"></div>
+</section>
+
+</div>
+
+<footer>
+ Created by <strong>@moonlyc</strong> ✦<br>
+ Instagram: @moonlyc · Telegram: @moonlyc
+</footer>
+
+<script>
+const data = [
+/* ФОТО 1 */
+{c:"只好",p:"zhǐhǎo",r:"приходится; быть вынужденным; не оставаться другого выбора",cat:1,type:"word",ex:"没有车，他只好走路。",er:"Нет машины, поэтому ему приходится идти пешком."},
+{c:"公路",p:"gōnglù",r:"шоссе; автомобильная дорога",cat:1,type:"word"},
+{c:"车来车往",p:"chē lái chē wǎng",r:"оживлённое движение; поток машин",cat:1,type:"phrase"},
+{c:"行人",p:"xíngrén",r:"пешеход",cat:1,type:"word"},
+{c:"却少有行人下来",p:"què shǎo yǒu xíngrén xiàlái",r:"однако пешеходы редко останавливаются / выходят",cat:1,type:"phrase"},
+{c:"剪得整整齐齐",p:"jiǎn de zhěngzhěngqíqí",r:"подстричь очень аккуратно; подстрижено ровно и опрятно",cat:1,type:"phrase"},
+{c:"钥匙链",p:"yàoshiliàn",r:"брелок для ключей",cat:1,type:"word"},
+{c:"越来越吃力",p:"yuèláiyuè chīlì",r:"становиться всё труднее; даваться всё тяжелее",cat:1,type:"phrase"},
+{c:"首位",p:"shǒuwèi",r:"первое место; лидерская позиция",cat:1,type:"word"},
+{c:"航天员",p:"hángtiānyuán",r:"космонавт; астронавт",cat:1,type:"word"},
+{c:"数一数二",p:"shǔ yī shǔ èr",r:"быть одним из лучших; входить в число первых",cat:1,type:"phrase",ex:"他的成绩在班里数一数二。",er:"Его результаты — одни из лучших в классе."},
+{c:"素质",p:"sùzhì",r:"качество; уровень; личные качества",cat:1,type:"word",ex:"身体素质很好。",er:"Физическая подготовка очень хорошая."},
+
+/* ФОТО 2 */
+{c:"长跑",p:"chángpǎo",r:"бег на длинные дистанции; бег на выносливость",cat:2,type:"word"},
+{c:"空军",p:"kōngjūn",r:"военно-воздушные силы; ВВС",cat:2,type:"word"},
+{c:"被选上了",p:"bèi xuǎn shàng le",r:"был выбран; прошёл отбор",cat:2,type:"phrase"},
+{c:"飞行",p:"fēixíng",r:"летать; полёт; совершать полёт",cat:2,type:"word"},
+{c:"要强",p:"yàoqiáng",r:"амбициозный; стремящийся быть лучше других",cat:2,type:"word"},
+{c:"体现",p:"tǐxiàn",r:"проявлять; воплощать; демонстрировать",cat:2,type:"word"},
+{c:"灵气",p:"língqì",r:"сообразительность; природная одарённость; живость ума",cat:2,type:"word"},
+{c:"熟练",p:"shúliàn",r:"умелый; опытный; владеть навыком",cat:2,type:"word"},
+{c:"掌握",p:"zhǎngwò",r:"овладеть; освоить; владеть знаниями или навыком",cat:2,type:"word"},
+{c:"机型",p:"jīxíng",r:"тип самолёта; модель воздушного судна",cat:2,type:"word"},
+{c:"驾驶",p:"jiàshǐ",r:"управлять транспортным средством; пилотировать",cat:2,type:"word"},
+{c:"飞行员",p:"fēixíngyuán",r:"пилот; лётчик",cat:2,type:"word"},
+{c:"艘",p:"sōu",r:"счётное слово для кораблей и судов",cat:2,type:"word"},
+{c:"载人",p:"zàirén",r:"пилотируемый; перевозящий людей",cat:2,type:"word",ex:"载人飞船",er:"Пилотируемый космический корабль."},
+{c:"发射",p:"fāshè",r:"запускать; производить запуск; пуск",cat:2,type:"word"},
+{c:"见证",p:"jiànzhèng",r:"быть свидетелем; свидетельствовать; свидетельство",cat:2,type:"word"},
+{c:"激动人心的时刻",p:"jīdòng rénxīn de shíkè",r:"волнительный момент; момент, захватывающий дух",cat:2,type:"phrase"},
+
+/* ФОТО 3 */
+{c:"火箭",p:"huǒjiàn",r:"ракета",cat:3,type:"word"},
+{c:"灿烂",p:"cànlàn",r:"яркий; великолепный; сияющий",cat:3,type:"word"},
+{c:"萌生出了一个想法",p:"méngshēng chū le yí ge xiǎngfǎ",r:"родилась идея; возникла мысль",cat:3,type:"phrase"},
+{c:"从那时起",p:"cóng nà shí qǐ",r:"с того времени; с тех пор",cat:3,type:"phrase"},
+{c:"一颗成为……的种子开始在……的心中生根发芽",p:"yì kē chéngwéi... de zhǒngzi kāishǐ zài... de xīnzhōng shēnggēn fāyá",r:"семя мечты стать… начало пускать корни и прорастать в сердце…",cat:3,type:"phrase"},
+{c:"选拔",p:"xuǎnbá",r:"отбирать; проводить отбор",cat:3,type:"word"},
+{c:"得知消息的……",p:"dézhī xiāoxi de...",r:"тот, кто узнал новость…; узнавший новость…",cat:3,type:"phrase"},
+{c:"功夫不负有心人",p:"gōngfu bù fù yǒuxīnrén",r:"терпение и труд всё перетрут; старания не пропадут даром",cat:3,type:"idiom"},
+{c:"预备",p:"yùbèi",r:"готовить; подготавливать; подготовка",cat:3,type:"word"},
+{c:"距离成为真正的航天员，还有很长的一段路要走",p:"jùlí chéngwéi zhēnzhèng de hángtiānyuán, hái yǒu hěn cháng de yí duàn lù yào zǒu",r:"До того, чтобы стать настоящим космонавтом, ещё очень долгий путь.",cat:3,type:"sentence"},
+{c:"太空",p:"tàikōng",r:"космос; открытый космос",cat:3,type:"word"},
+{c:"失重",p:"shīzhòng",r:"невесомость; отсутствие веса",cat:3,type:"word"},
+{c:"感觉功能",p:"gǎnjué gōngnéng",r:"сенсорная функция; функция ощущения",cat:3,type:"phrase"},
+{c:"运动功能",p:"yùndòng gōngnéng",r:"двигательная функция",cat:3,type:"phrase"},
+
+/* ФОТО 4 */
+{c:"肌肉萎缩病",p:"jīròu wěisuō bìng",r:"мышечная атрофия; заболевание, сопровождающееся атрофией мышц",cat:4,type:"word"},
+{c:"骨骼",p:"gǔgé",r:"скелет; костная система",cat:4,type:"word"},
+{c:"生理",p:"shēnglǐ",r:"физиология; физиологический",cat:4,type:"word"},
+{c:"敏感",p:"mǐngǎn",r:"чувствительный; восприимчивый",cat:4,type:"word"},
+{c:"面临挑战",p:"miànlín tiǎozhàn",r:"сталкиваться с трудностями; стоять перед вызовом",cat:4,type:"phrase"},
+{c:"弱势",p:"ruòshì",r:"слабая позиция; уязвимое положение; недостаток",cat:4,type:"word"},
+{c:"付出更多的准备和努力",p:"fùchū gèng duō de zhǔnbèi hé nǔlì",r:"вложить больше усилий и лучше подготовиться",cat:4,type:"phrase"},
+{c:"抖",p:"dǒu",r:"дрожать; трястись",cat:4,type:"word",ex:"手都抖得很厉害。",er:"Руки очень сильно дрожат。"},
+{c:"连筷子都拿不稳",p:"lián kuàizi dōu ná bu wěn",r:"даже палочки для еды не получается крепко держать",cat:4,type:"phrase"},
+{c:"身体是很累，但是练完后，技术有进步了，我就离梦想又近了一步，这种感觉是幸福的",p:"shēntǐ shì hěn lèi, dànshì liàn wán hòu, jìshù yǒu jìnbù le, wǒ jiù lí mèngxiǎng yòu jìn le yí bù, zhè zhǒng gǎnjué shì xìngfú de",r:"Тело очень устаёт, но после тренировки техника улучшается, и я становлюсь ещё на шаг ближе к мечте. Это чувство приносит счастье.",cat:4,type:"sentence"},
+{c:"拖鞋",p:"tuōxié",r:"тапочки; домашние шлёпанцы",cat:4,type:"word"},
+{c:"洗手台",p:"xǐshǒutái",r:"раковина; умывальник",cat:4,type:"word"},
+{c:"洗漱",p:"xǐshù",r:"умыться; привести себя в порядок; умывание и чистка зубов",cat:4,type:"word"},
+{c:"护肤品",p:"hùfūpǐn",r:"средства по уходу за кожей; косметика для ухода",cat:4,type:"word"},
+{c:"弄湿",p:"nòngshī",r:"намочить; сделать мокрым",cat:4,type:"word"},
+{c:"马桶",p:"mǎtǒng",r:"унитаз",cat:4,type:"word"},
+{c:"手纸",p:"shǒuzhǐ",r:"туалетная бумага",cat:4,type:"word"},
+
+/* ФОТО 5 */
+{c:"贴近生活的",p:"tiējìn shēnghuó de",r:"близкий к повседневной жизни; жизненный; реалистичный",cat:5,type:"phrase",ex:"贴近生活的话题",er:"Тема, близкая к повседневной жизни."},
+{c:"不知不觉",p:"bùzhī bùjué",r:"незаметно; невольно; сам того не замечая",cat:5,type:"phrase"},
+{c:"跟你自己的经历有共鸣",p:"gēn nǐ zìjǐ de jīnglì yǒu gòngmíng",r:"находить отклик в твоём собственном опыте; быть созвучным твоему опыту",cat:5,type:"phrase"},
+{c:"一直想做",p:"yìzhí xiǎng zuò",r:"всегда хотеть сделать; давно хотеть заняться чем-либо",cat:5,type:"phrase"},
+{c:"连接",p:"liánjiē",r:"соединять; связывать; связь",cat:5,type:"word"},
+{c:"等待一个所谓的“完美时机”呢？",p:"děngdài yí ge suǒwèi de wánměi shíjī ne",r:"Ждать так называемого «идеального момента»?",cat:5,type:"sentence"},
+{c:"我觉得这背后有很多心理原因",p:"wǒ juéde zhè bèihòu yǒu hěn duō xīnlǐ yuányīn",r:"Я думаю, что за этим стоит много психологических причин.",cat:5,type:"sentence"},
+{c:"我们希望自己一出场就是最棒的",p:"wǒmen xīwàng zìjǐ yì chūchǎng jiù shì zuì bàng de",r:"Мы хотим с самого появления показать себя с лучшей стороны.",cat:5,type:"sentence"},
+{c:"一出手就能成功",p:"yì chūshǒu jiù néng chénggōng",r:"добиться успеха с первой же попытки",cat:5,type:"phrase"},
+{c:"颜料",p:"yánliào",r:"краски; пигменты",cat:5,type:"word"},
+{c:"有不受打扰的时间",p:"yǒu bù shòu dǎrǎo de shíjiān",r:"иметь время, когда никто не отвлекает; располагать временем без помех",cat:5,type:"phrase"},
+{c:"过度",p:"guòdù",r:"чрезмерный; избыточный; чрезмерно",cat:5,type:"word"},
+{c:"疲劳",p:"píláo",r:"усталость; утомление",cat:5,type:"word"},
+{c:"承认",p:"chéngrèn",r:"признавать; признать",cat:5,type:"word",ex:"我承认，我就是这样的人。",er:"Признаюсь, я именно такой человек."},
+{c:"有一种……倾向",p:"yǒu yì zhǒng... qīngxiàng",r:"иметь склонность к…; быть склонным к…",cat:5,type:"phrase",ex:"我有一种“完美主义”倾向。",er:"У меня есть склонность к перфекционизму."},
+{c:"分析各种可能性",p:"fēnxī gè zhǒng kěnéngxìng",r:"анализировать различные возможности",cat:5,type:"phrase"},
+{c:"预测",p:"yùcè",r:"предсказывать; прогнозировать; предвидеть",cat:5,type:"word",ex:"预测可能遇到的所有问题",er:"Предвидеть все проблемы, с которыми можно столкнуться."},
+{c:"方案",p:"fāng'àn",r:"план; решение; вариант решения",cat:5,type:"word"},
+{c:"准备好解决方案",p:"zhǔnbèi hǎo jiějué fāng'àn",r:"подготовить варианты решения проблемы",cat:5,type:"phrase"},
+
+/* ФОТО 6 */
+{c:"系统",p:"xìtǒng",r:"система; систематический; структурированный",cat:6,type:"word",ex:"知识还不够系统。",er:"Знания пока недостаточно систематизированы."},
+{c:"吸引人",p:"xīyǐn rén",r:"привлекательный; интересный; притягивающий внимание",cat:6,type:"phrase",ex:"网站设计还不够吸引人。",er:"Дизайн сайта пока недостаточно привлекателен."}
+];
+
+const sentences = [
+{c:"没有车，他只好走路。",p:"méiyǒu chē, tā zhǐhǎo zǒulù",r:"Нет машины, поэтому ему приходится идти пешком."},
+{c:"他的成绩在班里数一数二。",p:"tā de chéngjì zài bān lǐ shǔ yī shǔ èr",r:"Его результаты — одни из лучших в классе."},
+{c:"身体素质很好。",p:"shēntǐ sùzhì hěn hǎo",r:"Физическая подготовка очень хорошая."},
+{c:"在各种模拟考试中都体现出了特别的聪明和灵气。",p:"zài gè zhǒng mónǐ kǎoshì zhōng dōu tǐxiàn chū le tèbié de cōngming hé língqì",r:"На различных пробных экзаменах проявились особые ум и сообразительность."},
+{c:"熟练掌握了……技能。",p:"shúliàn zhǎngwò le... jìnéng",r:"В совершенстве освоить навык…"},
+{c:"载人飞船",p:"zàirén fēichuán",r:"Пилотируемый космический корабль."},
+{c:"激动人心的时刻",p:"jīdòng rénxīn de shíkè",r:"Волнительный момент, захватывающий дух."},
+{c:"萌生出了一个想法。",p:"méngshēng chū le yí ge xiǎngfǎ",r:"У него/неё родилась идея."},
+{c:"从那时起，一颗成为航天员的种子开始在他的心中生根发芽。",p:"cóng nà shí qǐ, yì kē chéngwéi hángtiānyuán de zhǒngzi kāishǐ zài tā de xīnzhōng shēnggēn fāyá",r:"С тех пор мечта стать космонавтом начала укореняться и прорастать в его сердце."},
+{c:"得知消息的人都很激动。",p:"dézhī xiāoxi de rén dōu hěn jīdòng",r:"Все, кто узнал новость, были очень взволнованы."},
+{c:"功夫不负有心人。",p:"gōngfu bù fù yǒuxīnrén",r:"Терпение и труд всё перетрут."},
+{c:"距离成为真正的航天员，还有很长的一段路要走。",p:"jùlí chéngwéi zhēnzhèng de hángtiānyuán, hái yǒu hěn cháng de yí duàn lù yào zǒu",r:"До того, чтобы стать настоящим космонавтом, ещё очень долгий путь."},
+{c:"手都抖得很厉害，连筷子都拿不稳。",p:"shǒu dōu dǒu de hěn lìhai, lián kuàizi dōu ná bu wěn",r:"Руки так сильно дрожат, что даже палочки для еды трудно удержать."},
+{c:"身体是很累，但是练完后，技术有进步了，我就离梦想又近了一步，这种感觉是幸福的。",p:"shēntǐ shì hěn lèi, dànshì liàn wán hòu, jìshù yǒu jìnbù le, wǒ jiù lí mèngxiǎng yòu jìn le yí bù, zhè zhǒng gǎnjué shì xìngfú de",r:"Тело очень устаёт, но после тренировки техника улучшается, и я становлюсь ещё на шаг ближе к мечте. Это чувство приносит счастье."},
+{c:"贴近生活的话题。",p:"tiējìn shēnghuó de huàtí",r:"Тема, близкая к повседневной жизни."},
+{c:"我承认，我就是这样的人。",p:"wǒ chéngrèn, wǒ jiù shì zhèyàng de rén",r:"Признаюсь, я именно такой человек."},
+{c:"我有一种“完美主义”倾向。",p:"wǒ yǒu yì zhǒng wánměi zhǔyì qīngxiàng",r:"У меня есть склонность к перфекционизму."},
+{c:"分析各种可能性，预测可能遇到的所有问题，准备好解决方案。",p:"fēnxī gè zhǒng kěnéngxìng, yùcè kěnéng yùdào de suǒyǒu wèntí, zhǔnbèi hǎo jiějué fāng'àn",r:"Анализировать все возможные варианты, предвидеть возможные проблемы и подготовить решения."},
+{c:"知识还不够系统。",p:"zhīshi hái bú gòu xìtǒng",r:"Знания пока недостаточно систематизированы."},
+{c:"网站设计还不够吸引人。",p:"wǎngzhàn shèjì hái bú gòu xīyǐn rén",r:"Дизайн сайта пока недостаточно привлекателен."}
+];
+
+let learned = new Set();
+let difficult = new Set();
+let deck = [];
+let cardIndex = 0;
+let quizCurrent = null;
+let quizRight = 0, quizTotal = 0;
+let writeCurrent = null;
+let sentenceIndex = 0;
+let matchSelected = null;
+let matchPairs = [];
+
+function showMode(id,button){
+ document.querySelectorAll(".mode").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ if(button)button.classList.add("active");
+ if(id==="allwords")renderAllWords();
+ if(id==="quiz")newQuiz();
+ if(id==="write")newWrite();
+ if(id==="match")newMatch();
+ if(id==="sentences")renderSentence();
+}
+
+function categoryFilter(list,value){
+ if(value==="all")return list;
+ if(value==="phrases")return list.filter(x=>x.type!=="word");
+ if(value==="sentences")return list.filter(x=>x.type==="sentence");
+ if(value==="difficult")return list.filter(x=>difficult.has(x.c));
+ return list.filter(x=>String(x.cat)===value);
+}
+
+function resetCardDeck(){
+ const value=document.getElementById("cardCategory").value;
+ deck=categoryFilter(data,value);
+ cardIndex=0;
+ renderCard();
+}
+function renderCard(){
+ if(!deck.length){document.getElementById("cardCn").textContent="Пока нет слов";return}
+ const x=deck[cardIndex];
+ document.getElementById("cardCounter").textContent=`Карточка ${cardIndex+1} из ${deck.length}`;
+ document.getElementById("cardTag").textContent=`Фото ${x.cat} · ${x.type==="word"?"Слово":x.type==="idiom"?"Идиома":x.type==="sentence"?"Предложение":"Выражение"}`;
+ document.getElementById("cardCn").textContent=x.c;
+ document.getElementById("cardPinyin").textContent=x.p;
+ document.getElementById("cardRu").textContent=x.r;
+ document.getElementById("cardExample").innerHTML=x.ex?`<b>Пример:</b><br>${x.ex}<small>${x.er||""}</small>`:"";
+ document.getElementById("cardBack").classList.add("hidden");
+ document.getElementById("cardFeedback").textContent="";
+}
+function flipCard(){document.getElementById("cardBack").classList.toggle("hidden")}
+function nextCard(){cardIndex=(cardIndex+1)%deck.length;renderCard()}
+function previousCard(){cardIndex=(cardIndex-1+deck.length)%deck.length;renderCard()}
+function shuffleDeck(){deck.sort(()=>Math.random()-.5);cardIndex=0;renderCard()}
+function markLearned(){
+ const x=deck[cardIndex];learned.add(x.c);difficult.delete(x.c);
+ document.getElementById("cardFeedback").textContent="✓ Добавлено в изученные!";
+ updateProgress();nextCard();
+}
+function markDifficult(){
+ const x=deck[cardIndex];difficult.add(x.c);learned.delete(x.c);
+ document.getElementById("cardFeedback").textContent="↻ Добавлено в список повторения.";
+ updateProgress();nextCard();
+}
+function updateProgress(){
+ document.getElementById("totalProgressText").textContent=`${learned.size} из ${data.length} изучено`;
+ document.getElementById("totalProgress").style.width=(learned.size/data.length*100)+"%";
+}
+
+function newQuiz(){
+ const cat=document.getElementById("quizCategory").value;
+ const list=categoryFilter(data,cat);
+ quizCurrent=list[Math.floor(Math.random()*list.length)];
+ document.getElementById("quizCn").textContent=quizCurrent.c;
+ document.getElementById("quizPinyin").textContent="Вспомни значение слова";
+ document.getElementById("quizFeedback").textContent="";
+ let choices=[quizCurrent];
+ while(choices.length<4){
+  let x=list[Math.floor(Math.random()*list.length)];
+  if(!choices.includes(x))choices.push(x);
+ }
+ choices.sort(()=>Math.random()-.5);
+ const box=document.getElementById("quizOptions");box.innerHTML="";
+ choices.forEach(x=>{
+  const b=document.createElement("button");b.className="option";b.textContent=x.r;
+  b.onclick=()=>{
+   if(box.dataset.done)return;
+   box.dataset.done="1";quizTotal++;
+   if(x===quizCurrent){quizRight++;b.classList.add("correct");document.getElementById("quizFeedback").textContent="✓ Правильно!";}
+   else{
+    b.classList.add("wrong");
+    [...box.children].forEach((el,i)=>{if(choices[i]===quizCurrent)el.classList.add("correct")});
+    document.getElementById("quizFeedback").textContent="Правильный ответ: "+quizCurrent.r;
+    difficult.add(quizCurrent.c);
+   }
+   document.getElementById("quizScore").textContent=`Правильных ответов: ${quizRight} / ${quizTotal}`;
+   updateProgress();
+  };
+  box.appendChild(b);
+ });
+ box.dataset.done="";
+}
+
+function newWrite(){
+ const cat=document.getElementById("writeCategory").value;
+ const list=categoryFilter(data,cat);
+ writeCurrent=list[Math.floor(Math.random()*list.length)];
+ document.getElementById("writeRu").textContent=writeCurrent.r;
+ document.getElementById("writeInput").value="";
+ document.getElementById("writeFeedback").textContent="";
+ document.getElementById("writeAnswer").classList.add("hidden");
+}
+function normalize(s){return s.replace(/\s/g,"").replace(/[，。！？；：,.!?;:]/g,"")}
+function checkWrite(){
+ const value=normalize(document.getElementById("writeInput").value);
+ const answer=normalize(writeCurrent.c);
+ const feedback=document.getElementById("writeFeedback");
+ if(value===answer){
+  feedback.textContent="✓ Отлично! Правильно!";
+  learned.add(writeCurrent.c);difficult.delete(writeCurrent.c);
+ }else{
+  feedback.textContent="Пока не совсем. Попробуй ещё раз или посмотри ответ.";
+  difficult.add(writeCurrent.c);
+ }
+ updateProgress();
+}
+function showWriteAnswer(){
+ const box=document.getElementById("writeAnswer");
+ box.innerHTML=`<b>${writeCurrent.c}</b><br>${writeCurrent.p}<br>${writeCurrent.r}`;
+ box.classList.remove("hidden");
+}
+
+function newMatch(){
+ const chosen=[...data].sort(()=>Math.random()-.5).slice(0,6);
+ matchPairs=chosen;
+ const left=document.getElementById("matchChinese");
+ const right=document.getElementById("matchRussian");
+ left.innerHTML="";right.innerHTML="";
+ matchSelected=null;
+ const translations=[...chosen].sort(()=>Math.random()-.5);
+ chosen.forEach(x=>{
+  const b=document.createElement("button");b.className="match-item";b.textContent=x.c;
+  b.onclick=()=>selectMatch(b,x,"left");left.appendChild(b);
+ });
+ translations.forEach(x=>{
+  const b=document.createElement("button");b.className="match-item";b.textContent=x.r;
+  b.onclick=()=>selectMatch(b,x,"right");right.appendChild(b);
+ });
+ document.getElementById("matchFeedback").textContent="Найди все 6 пар.";
+}
+function selectMatch(button,item,side){
+ if(button.classList.contains("done"))return;
+ if(!matchSelected){
+  matchSelected={button,item,side};
+  button.classList.add("selected");return;
+ }
+ if(matchSelected.side===side){
+  matchSelected.button.classList.remove("selected");
+  matchSelected={button,item,side};button.classList.add("selected");return;
+ }
+ if(matchSelected.item===item){
+  matchSelected.button.classList.remove("selected");button.classList.remove("selected");
+  matchSelected.button.classList.add("done");button.classList.add("done");
+  learned.add(item.c);updateProgress();
+  document.getElementById("matchFeedback").textContent="✓ Верно! Пара найдена.";
+  const done=document.querySelectorAll(".match-item.done").length;
+  if(done===12)document.getElementById("matchFeedback").textContent="🎉 Все пары найдены! Отличная работа!";
+ }else{
+  document.getElementById("matchFeedback").textContent="Не совпадает. Попробуй ещё раз.";
+  matchSelected.button.classList.remove("selected");
+  button.classList.remove("selected");
+ }
+ matchSelected=null;
+}
+
+function renderSentence(){
+ const s=sentences[sentenceIndex];
+ document.getElementById("sentenceCounter").textContent=`Предложение ${sentenceIndex+1} из ${sentences.length}`;
+ document.getElementById("sentenceCn").textContent=s.c;
+ document.getElementById("sentencePinyin").textContent=s.p;
+ document.getElementById("sentenceRu").textContent=s.r;
+ document.getElementById("sentenceBack").classList.add("hidden");
+}
+function toggleSentence(){document.getElementById("sentenceBack").classList.toggle("hidden")}
+function nextSentence(){sentenceIndex=(sentenceIndex+1)%sentences.length;renderSentence()}
+function previousSentence(){sentenceIndex=(sentenceIndex-1+sentences.length)%sentences.length;renderSentence()}
+
+function renderAllWords(){
+ const cat=document.getElementById("listCategory").value;
+ const q=document.getElementById("searchWord").value.toLowerCase().trim();
+ const list=categoryFilter(data,cat).filter(x=>(x.c+x.p+x.r).toLowerCase().includes(q));
+ const box=document.getElementById("allWordList");box.innerHTML="";
+ list.forEach(x=>{
+  const div=document.createElement("div");div.className="worditem";
+  div.innerHTML=`<strong>${x.c}</strong>
+  <div class="pinyin">${x.p}</div>
+  <div class="meaning">${x.r}</div>
+  ${x.ex?`<div class="example"><b>Пример:</b> ${x.ex}<br>${x.er||""}</div>`:""}
+  <div style="margin-top:9px"><span class="tag">Фото ${x.cat}</span>
+  ${learned.has(x.c)?'<span class="tag">✓ Изучено</span>':""}
+  ${difficult.has(x.c)?'<span class="tag">↻ Повторить</span>':""}</div>`;
+  box.appendChild(div);
+ });
+ if(!list.length)box.innerHTML="<p>Ничего не найдено.</p>";
+}
+
+resetCardDeck();
+updateProgress();
+</script>
+</body>
+</html>
